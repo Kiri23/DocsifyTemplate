@@ -30,6 +30,7 @@ on:
     branches: [main]
     paths:
       - "packages/docs-site/**"
+      - "packages/docs-export/**"
       - "GLOSSARY.md"
       - "vocabulary.ttl"
       - "package.json"
@@ -42,6 +43,7 @@ on:
   pull_request:
     paths:
       - "packages/docs-site/**"
+      - "packages/docs-export/**"
       - "GLOSSARY.md"
       - "vocabulary.ttl"
       - "package.json"
@@ -80,6 +82,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      - name: Install Pandoc and Typst
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/jgm/pandoc/releases/download/3.7.0.2/pandoc-3.7.0.2-linux-amd64.tar.gz | tar -xz -C /tmp
+          mv /tmp/pandoc-3.7.0.2/bin/pandoc "$HOME/.local/bin/pandoc"
+          curl -fsSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C /tmp
+          mv /tmp/typst-x86_64-unknown-linux-musl/typst "$HOME/.local/bin/typst"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies and run tests
         run: |
@@ -121,6 +132,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      - name: Install Pandoc and Typst
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/jgm/pandoc/releases/download/3.7.0.2/pandoc-3.7.0.2-linux-amd64.tar.gz | tar -xz -C /tmp
+          mv /tmp/pandoc-3.7.0.2/bin/pandoc "$HOME/.local/bin/pandoc"
+          curl -fsSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C /tmp
+          mv /tmp/typst-x86_64-unknown-linux-musl/typst "$HOME/.local/bin/typst"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies and run tests
         run: |

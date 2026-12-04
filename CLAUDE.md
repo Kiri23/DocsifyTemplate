@@ -2,6 +2,7 @@
 
 Sitios de documentación interactivos sin paso de build:
 - **`packages/docs-site/`**: Docsify 5 + tema `prompt-bench` + Preact/signals por import map + componentes que leen el propio Markdown marcado con `<!-- as: nombre -->`. Fuente única de verdad del sitio publicado en <https://doctemplate.kiri231.com/>.
+- **`packages/docs-export/`**: Exportación de páginas Markdown a Typst (`.typ`) y PDF (`.pdf`), separada en `motor/` (sin Node ni browser), `transportes/node/` (`npm run docs:exportar`), `transportes/browser/` (pandoc.wasm y typst.ts, con URLs que pone el sitio) y `transportes/docsify/` (plugin opcional `exportButton` para Docsify 5).
 - **`packages/chat/`**: `@docsify-template/chat`, widget de chat IA en el navegador con inferencia WebGPU (`@huggingface/transformers`), Web Worker dedicado y adaptador para Docsify. Independiente de `docs-site`.
 
 ## Comandos
@@ -13,6 +14,7 @@ npm run check:docs -- packages/docs-site/docs --components packages/docs-site/do
 npm run serve                                        # → http://localhost:3010/packages/docs-site/docs/
 npm run docs:serve -- <carpeta> [--home README.md]   # → http://localhost:3011/
 npm run docs:armar -- <carpeta-docs> [--check]
+npm run docs:exportar -- <archivo.md> [--out <ruta.typ|ruta.pdf>]
 npm run docs:pr -- packages/docs-site/docs/prs/<n>.html [--check]   # summarize-pr → prs/<n>.md
 python3 packages/docs-site/test/pr_agente.py         # resúmenes de PR en Chromium, como los ve un agente
 python3 packages/docs-site/test/stepper_agente.py    # el stepper (primitivo propio de UI SDK) como persona y como agente
@@ -27,7 +29,7 @@ DocsifyTemplate/
 ├── packages/
 │   ├── docs-site/
 │   │   ├── site.js          # Entrada en una línea (import map, tema, plugins, componentes)
-│   │   ├── as/              # Parser de marcas <!-- as: ... -->, shapes y montaje Preact
+│   │   ├── as/              # Parser de marcas <!-- as: ... -->, shapes, helpers Typst y montaje Preact
 │   │   ├── components/      # Componentes integrados (annotated-block, option-picker, stepper, terminal) y pr/ (resúmenes de summarize-pr, con UI SDK)
 │   │   ├── plugins/         # file-links.js, glossary-terms.js, ui-sdk.js (elementos ui-* y agente), page-text.js (tool read), pr-terms.js
 │   │   ├── pr/              # Conversor summarize-pr → Markdown (motor puro) y su validador; summarize-pr/ = copia de upstream @72199a8 (NOTICE)
@@ -36,6 +38,12 @@ DocsifyTemplate/
 │   │   ├── bin/             # CLIs: serve.mjs, check.mjs, armar.mjs, pr.mjs (+ lib/)
 │   │   ├── docs/            # Docs y showcase del paquete (incl. propios/retro-semanal.js, prs/<n>.html de summarize-pr y su prs/<n>.md)
 │   │   └── test/            # Suite Node (`node --test`) + recorrido opcional en Chromium
+│   ├── docs-export/
+│   │   ├── motor/           # Núcleo agnóstico (Export, expansión de componentes, mermaid, Pandoc)
+│   │   ├── templates/       # Plantilla Typst branded.typ
+│   │   ├── filters/         # Filtro Lua mermaid-placeholder.lua
+│   │   ├── transportes/     # node/ (engines.js, bin/exportar.mjs), browser/ (wasm), docsify/ (exportButton)
+│   │   └── test/            # Suite Node (`node --test`)
 │   └── chat/
 │       ├── index.js
 │       ├── core/            # chat-engine.js, worker.js (WebGPU)
