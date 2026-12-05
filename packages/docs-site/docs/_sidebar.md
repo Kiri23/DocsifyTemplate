@@ -16,6 +16,7 @@
 * Referencia
   * [annotated-block](/componentes/annotated-block.md)
   * [option-picker](/componentes/option-picker.md)
+  * [outline-map](/componentes/outline-map.md)
   * [stepper](/componentes/stepper.md)
   * [terminal](/componentes/terminal.md)
   * [Glosario del repo](/_catalogo/GLOSSARY.md)

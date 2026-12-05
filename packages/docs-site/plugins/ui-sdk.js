@@ -13,6 +13,8 @@ import "@ui-sdk/web/accordion";
 import "@ui-sdk/web/collapsible";
 import "@ui-sdk/web/segmented-control";
 import "@ui-sdk/web/hover-card";
+// The outline map's tree (components/outline-map.js).
+import "@ui-sdk/web/tree";
 import { createAgent, registerTools } from "@ui-sdk/web/agent";
 import { defineStepper } from "./stepper.js";
 import { defineCopyButton } from "./copy-button.js";
