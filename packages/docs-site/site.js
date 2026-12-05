@@ -67,6 +67,7 @@
     "@ui-sdk/web/collapsible": uiSdk("collapsible"),
     "@ui-sdk/web/segmented-control": uiSdk("segmented-control"),
     "@ui-sdk/web/hover-card": uiSdk("hover-card"),
+    "@ui-sdk/web/tree": uiSdk("tree"),
     "@ui-sdk/web/agent": uiSdk("agent"),
     // For a primitive of our own (plugins/stepper.js): the same files the elements above load.
     "@ui-sdk/web/define-element": uiSdk("dist/define-element.js"),
@@ -136,7 +137,7 @@
       )) + ')"' : "") + ">" +
       'import { codeWindow, onThisPage, prevNext, sidebarSections, topNav } from "' + base + 'theme/mod.js";' +
       'import { asComponents } from "' + base + 'as/mod.js";' +
-      'import { annotatedBlock, optionPicker, stepper, terminal, assumption, callout, chart, chartPair, decision, diff, discarded, example, prHeader, story, tests } from "' + base + 'components/mod.js";' +
+      'import { annotatedBlock, optionPicker, outlineMap, stepper, terminal, assumption, callout, chart, chartPair, decision, diff, discarded, example, prHeader, story, tests } from "' + base + 'components/mod.js";' +
       'import { uiSdk } from "' + base + 'plugins/ui-sdk.js";' +
       'import { prTerms } from "' + base + 'plugins/pr-terms.js";' +
       'import { fileLinks } from "' + base + 'plugins/file-links.js";' +
@@ -147,7 +148,7 @@
         return "import * as " + m.name + " from " + JSON.stringify(m.url) + ";";
       }).join("") +
       "const c = window.$docsify;" +
-      "const { components, problems } = addComponents([annotatedBlock, optionPicker, stepper, terminal, assumption, callout, chart, chartPair, decision, diff, discarded, example, prHeader, story, tests], {" +
+      "const { components, problems } = addComponents([annotatedBlock, optionPicker, outlineMap, stepper, terminal, assumption, callout, chart, chartPair, decision, diff, discarded, example, prHeader, story, tests], {" +
       componentModules.map(function (m) { return JSON.stringify(m.src) + ": " + m.name; }).join(",") +
       "});" +
       "problems.forEach((p) => console.error(\"as: \" + p));" +

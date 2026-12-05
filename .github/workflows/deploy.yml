@@ -116,6 +116,10 @@ jobs:
       - name: The copy button in a browser, as a person and as an agent
         run: python3 packages/docs-site/test/copy_button_agente.py
 
+      # The outline map, UI SDK's tree drawn from a nested list, used by a person and by an agent.
+      - name: The outline map in a browser, as a person and as an agent
+        run: python3 packages/docs-site/test/outline_map_agente.py
+
       - name: Build the image
         run: docker build -f deploy/Dockerfile --build-arg "COMMIT=$GITHUB_SHA" -t "$IMAGE:ci" .
 

@@ -1,0 +1,17 @@
+[
+  {
+    "label": "Cómo se escribe",
+    "desc": "Lo que una página pone bajo la marca.",
+    "children": [
+      { "label": "Una lista con links", "href": "#/componentes/outline-map?id=cómo-se-escribe", "desc": "La forma de siempre." },
+      { "label": "Un archivo JSON", "href": "#/componentes/outline-map?id=desde-un-json", "desc": "Para un sitio que genera su jerarquía.", "tags": ["src"] }
+    ]
+  },
+  {
+    "label": "Quién lo usa",
+    "children": [
+      { "label": "Una persona", "href": "#/componentes/outline-map?id=con-el-teclado", "desc": "Mouse, dedo o teclado." },
+      { "label": "Un agente", "href": "#/componentes/outline-map?id=un-agente", "desc": "snapshot, query y act de UI SDK." }
+    ]
+  }
+]

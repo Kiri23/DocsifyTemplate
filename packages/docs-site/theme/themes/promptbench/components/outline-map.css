@@ -1,0 +1,439 @@
+/* outline-map: a hierarchy as a tree that opens one branch at a time (components/outline-map.js).
+   The elements are UI SDK's tree: ui-tree, ui-tree-item (role treeitem, with data-expanded when
+   open and --tree-level for its depth), ui-tree-item-indicator, ui-tree-item-label, ui-tree-group.
+   The geometry is in the variables below: a row's first line is --om-row tall and every connector
+   meets its row at half of that, so both are odd numbers and the 1px lines land on whole pixels. */
+
+.as-om {
+  --om-row: 37px;
+  --om-slot: 19px; /* the square a handle or a dot sits in */
+  --om-gap: 10px; /* between that square and the row's text */
+  --om-indent: 28px; /* one level */
+  --om-names: 300px; /* where descriptions start, from the tree's left edge */
+  --om-line: 21px; /* line height of every text in a row */
+  --om-mid: calc((var(--om-row) - 1px) / 2);
+  --om-reach: calc(var(--om-indent) - (var(--om-slot) - 1px) / 2); /* from a row back to its parent's line */
+  --om-edge: color-mix(in srgb, var(--text) 26%, transparent);
+  --om-trail: var(--amber);
+
+  margin: var(--margin-block, 1.5rem) 0;
+  font-size: var(--fs-15);
+  line-height: var(--om-line);
+}
+
+/* ── Legend ── */
+
+.markdown-section .as-om-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-section .as-om-legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: var(--om-line);
+  color: var(--text-dim);
+}
+
+.markdown-section .as-om-legend li::before {
+  display: none;
+}
+
+.as-om-legend .as-om-handle {
+  margin: 0;
+  cursor: default;
+}
+
+.as-om-dash {
+  width: 22px;
+  border-top: 1px dashed var(--om-edge);
+}
+
+.markdown-section .as-om-keys {
+  margin: 6px 0 20px;
+  font-size: 13px;
+  line-height: var(--om-line);
+  color: var(--text-dim);
+}
+
+@media (hover: none) {
+  .markdown-section .as-om-keys {
+    display: none;
+  }
+}
+
+/* ── The root row ── */
+
+.as-om-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--om-gap);
+  min-height: var(--om-row);
+}
+
+.as-om-origin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--om-slot);
+  height: var(--om-slot);
+}
+
+.as-om-origin::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.as-om-root-name {
+  font-size: var(--fs-17);
+  font-weight: 700;
+}
+
+.as-om-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* The one control sits on the root it acts on, so it appears without moving anything. */
+.as-om-collapse {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink-raised);
+  color: var(--text);
+  font: 500 13px var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.as-om-collapse:hover {
+  border-color: var(--text-dim);
+}
+
+.as-om-collapse[hidden] {
+  display: none;
+}
+
+/* ── Connectors ── */
+
+/* The children of the root and of a branch hang from a vertical line that drops from the middle of
+   its handle. */
+.as-om-tree,
+.as-om-kids {
+  display: block;
+  position: relative;
+  margin-left: calc((var(--om-slot) - 1px) / 2);
+  padding-left: var(--om-reach);
+}
+
+.as-om-kids[hidden] {
+  display: none;
+}
+
+:is(.as-om-tree, .as-om-kids) > * {
+  position: relative;
+}
+
+/* Each child draws its own piece of that line: an elbow down to its row, and the rest of the way to
+   the next child. The last child stops at its elbow. */
+:is(.as-om-tree, .as-om-kids) > *::before,
+:is(.as-om-tree, .as-om-kids) > .as-om-node::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--om-reach));
+  border: 0 solid var(--om-edge);
+  border-left-width: 1px;
+  pointer-events: none;
+}
+
+:is(.as-om-tree, .as-om-kids) > *::before {
+  top: 0;
+  bottom: 0;
+}
+
+:is(.as-om-tree, .as-om-kids) > .as-om-node::before {
+  bottom: auto;
+  height: calc(var(--om-mid) + 1px);
+  width: var(--om-stub, var(--om-reach));
+  border-bottom-width: 1px;
+}
+
+:is(.as-om-tree, .as-om-kids) > .as-om-node::after {
+  top: calc(var(--om-mid) + 1px);
+  bottom: 0;
+}
+
+:is(.as-om-tree, .as-om-kids) > .as-om-node:last-child::after {
+  display: none;
+}
+
+/* A row without a handle has a dot further in; its stub runs up to the dot. */
+.as-om-node:not([data-branch]) {
+  --om-stub: calc(var(--om-reach) + (var(--om-slot) - 5px) / 2);
+}
+
+/* From the bottom of an open handle (or the root's dot) down to the first child. */
+.as-om-node[data-expanded] > .as-om-row::before,
+.as-om-root::before {
+  content: "";
+  position: absolute;
+  left: calc((var(--om-slot) - 1px) / 2);
+  top: calc((var(--om-row) + var(--om-slot)) / 2);
+  bottom: 0;
+  border-left: 1px solid var(--om-edge);
+  pointer-events: none;
+}
+
+.as-om-root::before {
+  top: calc((var(--om-row) + 9px) / 2);
+}
+
+/* A reference to a page of another branch is drawn dashed. */
+:is(.as-om-tree, .as-om-kids) > .as-om-node[data-ref]::before {
+  border-style: dashed;
+}
+
+/* The trail: the line from the root to the row under the pointer or the keyboard, in amber. */
+.as-om-node:is(:has(> .as-om-row:hover), :focus-visible)::before,
+.as-om-node:has(.as-om-node > .as-om-row:hover, .as-om-node:focus-visible)::before,
+:is(.as-om-tree, .as-om-kids) > :has(~ :is(:has(.as-om-row:hover), :focus-visible, :has(:focus-visible)))::before,
+:is(.as-om-tree, .as-om-kids) > :has(~ :is(:has(.as-om-row:hover), :focus-visible, :has(:focus-visible)))::after,
+.as-om-node:has(> .as-om-kids > :is(:has(.as-om-row:hover), :focus-visible, :has(:focus-visible))) > .as-om-row::before,
+.as-om-root:has(+ .as-om-tree > :is(:has(.as-om-row:hover), :focus-visible, :has(:focus-visible)))::before {
+  border-left-color: var(--om-trail);
+}
+
+.as-om-node:is(:has(.as-om-row:hover), :focus-visible, :has(:focus-visible))::before {
+  border-bottom-color: var(--om-trail);
+}
+
+/* ── Rows ── */
+
+.as-om-node {
+  display: block;
+  outline: none;
+}
+
+.as-om-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--om-gap);
+}
+
+.as-om-handle,
+.as-om-dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  display: block;
+  width: var(--om-slot);
+  height: var(--om-slot);
+  margin-top: calc((var(--om-row) - var(--om-slot)) / 2);
+}
+
+/* Plus when closed, minus when open. */
+.as-om-handle {
+  border: 1px solid var(--text-dim);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--text), var(--text)) center / 9px 1px no-repeat,
+    linear-gradient(var(--text), var(--text)) center / 1px 9px no-repeat,
+    var(--ink);
+  cursor: pointer;
+}
+
+.as-om-handle[data-expanded] {
+  background-size: 9px 1px, 1px 0, auto;
+}
+
+.as-om-row:hover > .as-om-handle {
+  border-color: var(--text);
+}
+
+/* On a row that is also a page the square is its own target beside the link: room for a finger. */
+.as-om-node[data-page] > .as-om-row > .as-om-handle::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.as-om-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.as-om-node[data-ref] > .as-om-row > .as-om-dot::before {
+  box-sizing: border-box;
+  background: var(--ink);
+  border: 1px solid var(--text-dim);
+}
+
+.as-om-row:hover > .as-om-dot::before {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.as-om-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0 -8px;
+  padding: calc((var(--om-row) - var(--om-line)) / 2) 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.as-om-row:hover > .as-om-item {
+  background: var(--ink-raised);
+}
+
+/* The row the keyboard is on. The item holds the focus; the ring goes on its own row only. */
+.as-om-node:focus-visible > .as-om-row > .as-om-item {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+.markdown-section .as-om-name {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.as-om-tree > .as-om-node > .as-om-row .as-om-name {
+  font-weight: 600;
+}
+
+.as-om-node[data-selected] > .as-om-row .as-om-name {
+  color: var(--amber);
+}
+
+/* A row with a page: name, what it is, its tags, and the arrow that says it is a link. */
+.as-om-node[data-page] > .as-om-row > .as-om-item {
+  display: grid;
+  align-items: start;
+  gap: 0 20px;
+  grid-template-columns:
+    max(8rem, calc(var(--om-names) - var(--tree-level, 1) * var(--om-indent) - var(--om-slot) - var(--om-gap)))
+    minmax(0, 1fr) auto 14px;
+}
+
+.as-om-desc {
+  font-size: 14px;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+.as-om-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.as-om-tag {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 19px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.as-om-go {
+  display: flex;
+  align-items: center;
+  height: var(--om-line);
+  color: var(--text-dim);
+}
+
+.as-om-row:hover .as-om-go {
+  color: var(--amber);
+}
+
+.as-om-purpose {
+  max-width: 64ch;
+  padding: 1px 0 10px calc(var(--om-slot) + var(--om-gap));
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* The one motion: the rows of a branch that was just opened settle into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .as-om-kids > * {
+    animation: as-om-in 0.22s ease-out both;
+  }
+}
+
+@keyframes as-om-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+/* ── Narrow: one level takes less room, and a row stacks its parts ── */
+
+@media (max-width: 759px) {
+  .as-om {
+    --om-row: 41px;
+    --om-indent: 22px;
+    --om-gap: 9px;
+  }
+
+  .as-om-node[data-page] > .as-om-row > .as-om-item {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    grid-template-areas: "name go" "desc desc" "tags tags";
+    row-gap: 2px;
+  }
+
+  .as-om-item .as-om-name {
+    grid-area: name;
+  }
+
+  .as-om-desc {
+    grid-area: desc;
+  }
+
+  .as-om-tags {
+    grid-area: tags;
+    justify-content: flex-start;
+  }
+
+  .as-om-go {
+    grid-area: go;
+  }
+
+  .as-om-root {
+    flex-wrap: wrap;
+  }
+}

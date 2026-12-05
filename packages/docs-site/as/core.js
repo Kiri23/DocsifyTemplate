@@ -53,12 +53,14 @@ export function prepare(mark, components, { load } = {}) {
     throw new ShapeError(`${name} no conoce ${unknown.map((a) => `"${a}"`).join(", ")}; conoce: ${known.join(", ") || "ninguno"}`);
   }
   let data;
-  if (jsonAttr) {
+  const instead = component.takes.jsonInstead;
+  if (jsonAttr && (attrs[jsonAttr] || !instead)) {
     if (!attrs[jsonAttr]) throw new ShapeError(`${name} lee un JSON: falta ${jsonAttr}="archivo.json" en la marca`);
     if (!load) throw new ShapeError(`${name} lee ${attrs[jsonAttr]}, y aquí no hay cómo cargarlo`);
     data = load(attrs[jsonAttr]);
   }
-  const nodes = component.takes.collect(mark);
+  // With `orJson`, the file takes the place of the Markdown: there is none to collect.
+  const nodes = instead && data !== undefined ? [] : component.takes.collect(mark);
   const props = component.read({ nodes, attrs, data });
   return { component, nodes, props };
 }

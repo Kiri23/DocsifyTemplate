@@ -5,6 +5,8 @@
 //
 // Any shape can also read a JSON file the marker names: `page().json("src")` takes the rest of the
 // page and the file in `src="datos.json"`, relative to the page. The site and the checker load it.
+// `sequence("ul").orJson("src")` takes one or the other: the list under the marker, or, when the
+// marker says `src="datos.json"`, that file in its place.
 
 /** What the reader sees when the Markdown under a marker doesn't have the shape. */
 export class ShapeError extends Error {}
@@ -83,14 +85,17 @@ export function page() {
   });
 }
 
-/** A shape with the `.json(attr)` every shape has: the same Markdown, plus the JSON file that the
- *  marker's attribute names. */
+/** A shape with the `.json(attr)` and `.orJson(attr)` every shape has: the same Markdown plus the
+ *  JSON file that the marker's attribute names, or the Markdown or that file. */
 function shape({ describe, collect }) {
   return {
     describe,
     collect,
     json(attr) {
       return { describe: `${describe} + el JSON de ${attr}=""`, collect, jsonFrom: attr };
+    },
+    orJson(attr) {
+      return { describe: `${describe} o el JSON de ${attr}=""`, collect, jsonFrom: attr, jsonInstead: true };
     },
   };
 }

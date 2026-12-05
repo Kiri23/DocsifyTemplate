@@ -8,7 +8,8 @@ import { html } from "htm/preact";
 import renderToString from "preact-render-to-string";
 import { findMarks } from "../as/core.js";
 import { problemsIn } from "../bin/check.mjs";
-import { annotatedBlock, optionPicker, stepper, terminal } from "../components/mod.js";
+import { annotatedBlock, optionPicker, outlineMap, stepper, terminal } from "../components/mod.js";
+import { prepare } from "../as/core.js";
 
 /** What a component reads from the Markdown under the first marker of a page. */
 function read(component, md, attrs = {}) {
@@ -282,6 +283,66 @@ test("terminal: typstPDF view emits #terminal-window with escaped strings and si
 test("check reports the line of each marker that fails", () => {
   const md = "# Page\n\n<!-- as: stepper -->\n\n## A\n\n## B\n\n<!-- /as -->\n\ntext\n\n<!-- as: nope -->\n\ntext\n";
   assert.deepEqual(problemsIn(md), [
-    "13: no hay un componente \"nope\"; los que hay: annotated-block, assumption, callout, chart, chart-pair, decision, diff, discarded, example, option-picker, pr-header, stepper, story, terminal, tests",
+    "13: no hay un componente \"nope\"; los que hay: annotated-block, assumption, callout, chart, chart-pair, decision, diff, discarded, example, option-picker, outline-map, pr-header, stepper, story, terminal, tests",
   ]);
+});
+
+const MAP = `<!-- as: outline-map label="Guía" -->
+- Guides: What to read first.
+  - [Getting started](guides/start.md): One sentence.
+  - [Deploy](guides/deploy.md "beta, new"): Runs \`npm test\`.
+- Reference
+  - [Feature](feature.md): A page and a branch.
+    - ↗ [Config](config.md)
+`;
+
+test("outline-map: a nested list becomes nodes with an address, a description and tags", () => {
+  const { label, nodes, pages } = read(outlineMap, MAP, { label: "Guía" });
+  assert.equal(label, "Guía");
+  assert.equal(pages, 3);
+  const [guides, reference] = nodes;
+  assert.deepEqual({ id: guides.id, href: guides.href, desc: guides.desc }, { id: "guides", href: null, desc: "What to read first." });
+  assert.deepEqual(guides.children.map((n) => [n.id, n.href, n.desc, n.tags]), [
+    ["guides/getting-started", "guides/start.md", "One sentence.", []],
+    ["guides/deploy", "guides/deploy.md", "Runs npm test.", ["beta", "new"]],
+  ]);
+  const feature = reference.children[0];
+  assert.equal(feature.href, "feature.md");
+  assert.deepEqual(feature.children.map((n) => [n.id, n.label, n.ref]), [["reference/feature/ref-config", "Config", true]]);
+});
+
+test("outline-map: a list with blank lines between its items reads the same", () => {
+  const loose = MAP.replace(/\n(?=\s*- )/g, "\n\n");
+  assert.deepEqual(read(outlineMap, loose).nodes, read(outlineMap, MAP).nodes);
+});
+
+test("outline-map: two siblings with the same name, or a reference without a link, are refused", () => {
+  assert.deepEqual(problemsIn("<!-- as: outline-map -->\n- A\n  - [B](b.md)\n  - [B](c.md)\n"), [
+    '1: "B" sale dos veces en a',
+  ]);
+  assert.deepEqual(problemsIn("<!-- as: outline-map -->\n- A\n  - ↗ B\n"), [
+    '1: la referencia "B" necesita un link',
+  ]);
+});
+
+test("outline-map: a JSON file takes the place of the list, with the same nodes", () => {
+  const { document } = parseHTML(`<main>${marked.parse('<!-- as: outline-map src="map.json" -->\n\nText after.\n')}</main>`);
+  const mark = findMarks(document.querySelector("main"))[0];
+  const data = [{ label: "Guides", children: [{ label: "Deploy", href: "d.md", desc: "It ships.", tags: ["beta"] }] }];
+  const { nodes, props } = prepare(mark, new Map([["outline-map", outlineMap]]), { load: () => data });
+  assert.deepEqual(nodes, []);
+  assert.deepEqual(props.nodes[0].children[0], { id: "guides/deploy", label: "Deploy", href: "d.md", desc: "It ships.", tags: ["beta"], ref: false, children: [] });
+  assert.throws(() => outlineMap.read({ nodes: [], attrs: {}, data: { label: "x" } }), /una lista de puntos/);
+});
+
+test("outline-map: without src it needs the list", () => {
+  assert.deepEqual(problemsIn("<!-- as: outline-map -->\n\nJust text.\n"), ["1: esperaba <ul> después de la marca, encontré <p>"]);
+});
+
+test("outline-map: in Node the first level is drawn, closed", () => {
+  const props = read(outlineMap, MAP);
+  const out = renderToString(html`<${outlineMap.view} ...${props} />`);
+  assert.match(out, /<ui-tree[^>]*aria-label="Mapa"/);
+  assert.match(out, /<ui-tree-item value="guides"[^>]*aria-expanded="false"/);
+  assert.match(out, /<ui-tree-group class="as-om-kids" hidden/);
 });

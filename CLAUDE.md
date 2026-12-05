@@ -18,6 +18,7 @@ npm run docs:exportar -- <archivo.md> [--out <ruta.typ|ruta.pdf>]
 npm run docs:pr -- packages/docs-site/docs/prs/<n>.html [--check]   # summarize-pr → prs/<n>.md
 python3 packages/docs-site/test/pr_agente.py         # resúmenes de PR en Chromium, como los ve un agente
 python3 packages/docs-site/test/stepper_agente.py    # el stepper (primitivo propio de UI SDK) como persona y como agente
+python3 packages/docs-site/test/outline_map_agente.py  # el mapa (outline-map, ui-tree de UI SDK) como persona y como agente
 python3 ~/Code/MyClaudeSkills/bin/kiri-glosario GLOSSARY.md   # vocabulary.ttl de GLOSSARY.md
 npm run docs:armar -- packages/docs-site/docs --root .      # copia GLOSSARY.md al sitio (_catalogo/)
 ```
@@ -30,7 +31,7 @@ DocsifyTemplate/
 │   ├── docs-site/
 │   │   ├── site.js          # Entrada en una línea (import map, tema, plugins, componentes)
 │   │   ├── as/              # Parser de marcas <!-- as: ... -->, shapes, helpers Typst y montaje Preact
-│   │   ├── components/      # Componentes integrados (annotated-block, option-picker, stepper, terminal) y pr/ (resúmenes de summarize-pr, con UI SDK)
+│   │   ├── components/      # Componentes integrados (annotated-block, option-picker, outline-map, stepper, terminal) y pr/ (resúmenes de summarize-pr, con UI SDK)
 │   │   ├── plugins/         # file-links.js, glossary-terms.js, ui-sdk.js (elementos ui-* y agente), page-text.js (tool read), pr-terms.js
 │   │   ├── pr/              # Conversor summarize-pr → Markdown (motor puro) y su validador; summarize-pr/ = copia de upstream @72199a8 (NOTICE)
 │   │   ├── agente/          # pagina_mcp.py: una página del sitio como servidor MCP con las tools de su agente
