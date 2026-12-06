@@ -98,6 +98,8 @@ def serve_mcp(page, tools):
                 # `read` is the site's (window.pageText); the other three are UI SDK's agent.
                 out = page.evaluate("([name, input]) => Promise.resolve(name === 'read' ? window.pageText.read(input) : window.agent[name](input))", [name, arguments])
                 result = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}
+                if isinstance(out, dict) and out.get("error"):
+                    result["isError"] = True  # no such section: the same answer bin/mcp.mjs gives
             except Exception as error:  # the page said no: the agent reads why
                 result = {"content": [{"type": "text", "text": str(error)}], "isError": True}
         elif method == "ping":

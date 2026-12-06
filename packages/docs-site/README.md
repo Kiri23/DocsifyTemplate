@@ -29,6 +29,8 @@ python3 packages/docs-site/test/en_el_navegador.py packages/docs-site/docs \
 | `docs/propios/` | Un componente propio de estos docs (`retro-semanal`), con una página y un JSON por semana: el ejemplo de traer tu UI. |
 | `plugins/file-links.js` | Un link sin `.md` abre el archivo, como en GitHub. |
 | `bin/serve.mjs` | Sirve una carpeta de otro repo con este paquete, en un origen. |
+| `bin/mcp.mjs` | Los docs como servidor MCP de solo lectura, sin navegador: `pages` y `read` sobre una carpeta o un sitio publicado. |
+| `agente/sitio.js` | Las herramientas `pages` y `read` de un sitio entero, sobre una fuente: `agente/fuentes/carpeta.mjs` (Node) o `agente/fuentes/url.js` (también en el navegador). |
 | `bin/check.mjs` | Revisa las marcas de una carpeta con marked y linkedom, sin navegador. |
 | `bin/armar.mjs` | Arma el catálogo de un repo: copia a `docs/_catalogo/` lo que nombra `docs/incluir.txt`, con su menú. Sin dependencias. |
 | `bin/lib/` | Lo que comparten `serve.mjs` y `armar.mjs`: qué archivos se pueden mostrar, el sidebar y los patrones. |
@@ -46,6 +48,29 @@ python3 -m http.server -d docs
 ```
 
 Cómo funciona y qué nunca entra (ocultos, links afuera): [`docs/catalogo.md`](docs/catalogo.md).
+
+## Los docs en un agente: `docs-mcp`
+
+`bin/mcp.mjs` da a Claude Code o a Codex dos herramientas sobre un sitio entero, sin Chromium ni
+Python: `pages` lista las páginas del `_sidebar.md` y `read` lee cualquiera, con la misma respuesta
+que el `read` de la página en el navegador (`plugins/page-text.js`). Apunta a una carpeta o al sitio
+publicado:
+
+```sh
+claude mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
+codex mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
+```
+
+Un sitio privado (una VM de exe.dev) pide su login: `--header` lo manda en cada pedido. El token sale
+de `ssh exe.dev ssh-key generate-api-key --vm=<vm> --label=docs-mcp --exp=90d`, y queda escrito en la
+config del cliente:
+
+```sh
+claude mcp add docs-pstack -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://pstack-skills.exe.xyz --header "X-Exedev-Authorization: Bearer <token>"
+```
+
+Desde este repo: `npm run docs:mcp -- packages/docs-site/docs`. Para operar la página (`snapshot`,
+`act`) hace falta el navegador: `agente/pagina_mcp.py`.
 
 ## Un componente
 
