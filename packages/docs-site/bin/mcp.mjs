@@ -6,6 +6,7 @@
 //
 //   node packages/docs-site/bin/mcp.mjs packages/docs-site/docs
 //   node packages/docs-site/bin/mcp.mjs https://doctemplate.kiri231.com
+//   node packages/docs-site/bin/mcp.mjs https://pstack-skills.exe.xyz --header "X-Exedev-Authorization: Bearer <token>"
 //   claude mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
 //
 // agente/pagina_mcp.py is the other server: one page in Chromium, with UI SDK's snapshot, query and act.
@@ -18,17 +19,24 @@ import { urlSource } from "../agente/fuentes/url.js";
 
 // The MCP versions this server speaks, newest first.
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const USAGE = "uso: docs-mcp <carpeta|url> [--home README.md]";
+const USAGE = 'uso: docs-mcp <carpeta|url> [--home README.md] [--header "Nombre: valor"]…';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { home: { type: "string", default: "README.md" } },
+  options: { home: { type: "string", default: "README.md" }, header: { type: "string", multiple: true, default: [] } },
 });
 if (positionals.length !== 1) fail(USAGE);
 const [where] = positionals;
 const isUrl = /^https?:\/\//i.test(where);
 if (!isUrl && !(existsSync(where) && statSync(where).isDirectory())) fail(`${where} no es una carpeta ni una URL http(s)\n${USAGE}`);
-const site = siteTools(isUrl ? urlSource(where) : folderSource(where), { home: values.home });
+if (!isUrl && values.header.length) fail(`--header va con una URL, no con una carpeta\n${USAGE}`);
+// What every request to the site carries, like the token of a private exe.dev site.
+const headers = Object.fromEntries(values.header.map((line) => {
+  const colon = line.indexOf(":");
+  if (colon < 1) fail(`--header "${line}" tiene que ser "Nombre: valor"\n${USAGE}`);
+  return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+}));
+const site = siteTools(isUrl ? urlSource(where, { headers }) : folderSource(where), { home: values.home });
 
 /** What the server answers to one request. */
 async function answer(method, params) {

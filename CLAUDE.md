@@ -16,7 +16,7 @@ npm run docs:serve -- <carpeta> [--home README.md]   # → http://localhost:3011
 npm run docs:armar -- <carpeta-docs> [--check]
 npm run docs:exportar -- <archivo.md> [--out <ruta.typ|ruta.pdf>]
 npm run docs:pr -- packages/docs-site/docs/prs/<n>.html [--check]   # summarize-pr → prs/<n>.md
-npm run docs:mcp -- <carpeta|url> [--home README.md]   # MCP de solo lectura: pages + read, sin navegador
+npm run docs:mcp -- <carpeta|url> [--home README.md] [--header "Nombre: valor"]   # MCP de solo lectura: pages + read, sin navegador
 python3 packages/docs-site/test/pr_agente.py         # resúmenes de PR en Chromium, como los ve un agente
 python3 packages/docs-site/test/stepper_agente.py    # el stepper (primitivo propio de UI SDK) como persona y como agente
 python3 packages/docs-site/test/outline_map_agente.py  # el mapa (outline-map, ui-tree de UI SDK) como persona y como agente

@@ -117,12 +117,13 @@ test("a published site: 404 is no page, a failure says so, HTML is no page, noth
     "https://s.test/docs/down.md": [503, "text/plain", "busy"],
     "https://s.test/docs/spa.md": [200, "text/html", "<!DOCTYPE html><html>"],
   };
-  const fake = async (url) => {
+  const fake = async (url, { headers }) => {
     asked.push(url);
+    assert.deepEqual(headers, { "X-Token": "t" });
     const [status, type, body] = answers[url] ?? [404, "text/plain", "nope"];
     return new Response(body, { status, headers: { "content-type": type } });
   };
-  const source = urlSource("https://s.test/docs", { fetch: fake });
+  const source = urlSource("https://s.test/docs", { headers: { "X-Token": "t" }, fetch: fake });
   assert.equal(source.name, "https://s.test/docs/");
   assert.equal(await source.text("a.md"), "# A");
   assert.equal(await source.text("b.md"), null);
@@ -133,8 +134,8 @@ test("a published site: 404 is no page, a failure says so, HTML is no page, noth
 });
 
 /** Runs the server as an MCP client would and returns its answers by id. */
-async function talk(where, messages) {
-  const child = spawn(process.execPath, [SERVER, where], { stdio: ["pipe", "pipe", "pipe"] });
+async function talk(where, messages, flags = []) {
+  const child = spawn(process.execPath, [SERVER, where, ...flags], { stdio: ["pipe", "pipe", "pipe"] });
   let out = "";
   child.stdout.on("data", (d) => (out += d));
   child.stdin.end(messages.map((m) => (typeof m === "string" ? m : JSON.stringify({ jsonrpc: "2.0", ...m }))).join("\n") + "\n");
@@ -193,8 +194,27 @@ test("over MCP, from a site on the web (served here)", async () => {
   }
 });
 
+test("over MCP, from a private site: --header carries the login, and without it the error says so", async () => {
+  const server = createServer((req, res) => {
+    if (req.headers["x-exedev-authorization"] !== "Bearer secreto") return res.writeHead(401).end("login");
+    res.writeHead(200, { "content-type": "text/markdown" }).end(req.url === "/_sidebar.md" ? "* [Home](/README.md)" : "# Home");
+  });
+  await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const call = [{ id: 1, method: "tools/call", params: { name: "pages", arguments: {} } }];
+  try {
+    const open = await talk(base, call, ["--header", "X-Exedev-Authorization: Bearer secreto"]);
+    assert.deepEqual(JSON.parse(open[1].result.content[0].text).pages, [{ page: "README.md", title: "Home" }]);
+    const closed = await talk(base, call);
+    assert.equal(closed[1].result.isError, true);
+    assert.match(closed[1].result.content[0].text, /answered 401: the site asks for a login \(docs-mcp --header\)/);
+  } finally {
+    server.close();
+  }
+});
+
 test("the CLI takes one folder or URL", async () => {
-  for (const args of [[], ["a", "b"], ["/no/such/folder"]]) {
+  for (const args of [[], ["a", "b"], ["/no/such/folder"], [DOCS, "--header", "X: y"], ["https://x.test", "--header", "sin-dos-puntos"]]) {
     const child = spawn(process.execPath, [SERVER, ...args], { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d) => (err += d));

@@ -61,6 +61,14 @@ claude mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/Docsi
 codex mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
 ```
 
+Un sitio privado (una VM de exe.dev) pide su login: `--header` lo manda en cada pedido. El token sale
+de `ssh exe.dev ssh-key generate-api-key --vm=<vm> --label=docs-mcp --exp=90d`, y queda escrito en la
+config del cliente:
+
+```sh
+claude mcp add docs-pstack -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://pstack-skills.exe.xyz --header "X-Exedev-Authorization: Bearer <token>"
+```
+
 Desde este repo: `npm run docs:mcp -- packages/docs-site/docs`. Para operar la página (`snapshot`,
 `act`) hace falta el navegador: `agente/pagina_mcp.py`.
 
