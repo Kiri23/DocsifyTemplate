@@ -70,6 +70,8 @@ test("the tools: pages, and the browser's read with a page added", () => {
   assert.equal(read.name, browser.name);
   assert.ok(read.description.startsWith(browser.description));
   assert.deepEqual(read.inputSchema.properties, { page: { type: "string" }, ...browser.inputSchema.properties });
+  // Both only read, so a client like Codex calls them without asking for approval.
+  for (const tool of [pages, read]) assert.deepEqual(tool.annotations, { readOnlyHint: true }, tool.name);
 });
 
 test("pages lists what the folder has beyond the sidebar, but not the sidebar itself", async () => {

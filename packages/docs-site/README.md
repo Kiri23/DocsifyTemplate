@@ -59,7 +59,11 @@ publicado:
 ```sh
 claude mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
 codex mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
+agy mcp add docs -- npx -y --package=https://codeload.github.com/Kiri23/DocsifyTemplate/tar.gz/<sha> docs-mcp https://doctemplate.kiri231.com
 ```
+
+Las dos herramientas van marcadas como de solo lectura (`readOnlyHint`), así que Codex las usa sin pedir
+aprobación, también en `codex exec`.
 
 Un sitio privado (una VM de exe.dev) pide su login: `--header` lo manda en cada pedido. El token sale
 de `ssh exe.dev ssh-key generate-api-key --vm=<vm> --label=docs-mcp --exp=90d`, y queda escrito en la
