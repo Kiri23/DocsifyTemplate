@@ -64,6 +64,14 @@ function collectAllowlist() {
       files.set(`/${posix.join(dirName, rel)}`, full);
     }
   }
+  // What the companion chat loads of agente/: the chat, its parts and the site's tools over HTTP.
+  for (const file of ["sitio.js", "fuentes/url.js", "chat.js"]) {
+    files.set(`/agente/${file}`, resolve(SITE_DIR, "agente", file));
+  }
+  const chatDir = resolve(SITE_DIR, "agente/chat");
+  for (const full of walkFiles(chatDir)) {
+    files.set(`/agente/chat/${relative(chatDir, full).split("\\").join("/")}`, full);
+  }
   // The one file of pr/ that the browser loads: the diffs of a PR summary count lines with it.
   files.set("/pr/summarize-pr/shown-lines.mjs", resolve(SITE_DIR, "pr/summarize-pr/shown-lines.mjs"));
   return files;
@@ -246,11 +254,24 @@ try {
     assert(/^[A-Za-z0-9._-]+$/.test(version), `/version.txt tiene un valor inválido: "${version}"`);
   }
 
+  // Sin LLM_ENDPOINT_TOKEN (como en producción) el chat está apagado: /api/chat no reenvía nada.
+  const chatOff = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gemini-4-neon", messages: [] }),
+  });
+  assert(chatOff.status === 503, `/api/chat sin token: esperaba HTTP 503, llegó ${chatOff.status}`);
+  assert((await chatOff.json())?.error?.code === "chat_off", "/api/chat sin token no dice chat_off");
+  const chatGet = await fetch(`${baseUrl}/api/chat`);
+  assert(chatGet.status === 405, `GET /api/chat: esperaba HTTP 405, llegó ${chatGet.status}`);
+
   // Nada fuera del allowlist se sirve, y Caddy no hace fallback a index.html en 404.
   for (const missingPath of [
     "/package.json",
     "/bin/serve.mjs",
     "/test/components.test.mjs",
+    "/agente/fuentes/carpeta.mjs",
+    "/agente/pagina_mcp.py",
     "/componentes/_sidebar.md",
     "/no-such-page",
   ]) {
