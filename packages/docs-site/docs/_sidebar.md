@@ -13,6 +13,7 @@
   * [Mostrar archivos del repo: el catálogo](/catalogo.md)
   * [Traer tu propia UI](/traer-tu-ui.md)
   * [Resúmenes de PR (summarize-pr)](/resumenes-de-pr.md)
+  * [Un chat en tus docs](/chat.md)
 * Referencia
   * [annotated-block](/componentes/annotated-block.md)
   * [option-picker](/componentes/option-picker.md)

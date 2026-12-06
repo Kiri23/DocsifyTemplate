@@ -15,6 +15,8 @@
         repo: "https://github.com/Kiri23/DocsifyTemplate",
         // Un componente propio de estos docs, además de los de fábrica: traer-tu-ui.md.
         components: ["propios/retro-semanal.js", "propios/ui-sdk-demos.js"],
+        // El chat de estos docs: el núcleo de agente/chat.js con los datos de chat/datos.js (chat.md).
+        pluginModules: ["chat/plugin.js"],
         // Del catálogo solo entra el glosario, que tiene su sección en el sidebar de la raíz: el mismo
         // sidebar en todas las páginas, también en _catalogo/.
         alias: { "/.*/_sidebar.md": "/_sidebar.md" },
