@@ -54,10 +54,14 @@ export function pagesOf(sidebar, home) {
 /** A sidebar text as it reads: "1\\. Start here" is "1. Start here". */
 const unescape = (text) => text.replace(/\\([\\`*_{}[\]()#+\-.!|])/g, "$1").trim();
 
+// The tools only read: a client (Codex, for one) may call them without asking each time.
+const READ_ONLY = { readOnlyHint: true };
+
 const PAGES_TOOL = {
   name: "pages",
   description: "Lists the pages of the docs site, as its sidebar shows them: each with its `page` name, its title and the sidebar group it sits in. Pass a `page` to `read` to read it.",
   inputSchema: { type: "object", properties: {} },
+  annotations: READ_ONLY,
 };
 
 const READ_TOOL = (() => {
@@ -66,6 +70,7 @@ const READ_TOOL = (() => {
     ...tool,
     description: `${tool.description} \`page\` picks the page (a name from \`pages\`, always from the root of the site, like "prs/59.md"); without it, the current page, which for a whole site is its home.`,
     inputSchema: { ...tool.inputSchema, properties: { page: { type: "string" }, ...tool.inputSchema.properties } },
+    annotations: READ_ONLY,
   };
 })();
 
