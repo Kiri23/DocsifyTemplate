@@ -9,7 +9,8 @@
     "docs:serve": "node packages/docs-site/bin/serve.mjs",
     "docs:armar": "node packages/docs-site/bin/armar.mjs",
     "docs:exportar": "node packages/docs-export/transportes/node/bin/exportar.mjs",
-    "docs:pr": "node packages/docs-site/bin/pr.mjs"
+    "docs:pr": "node packages/docs-site/bin/pr.mjs",
+    "docs:mcp": "node packages/docs-site/bin/mcp.mjs"
   },
   "description": "A zero-build-step interactive documentation framework powered by Docsify 5 with Markdown-driven components and browser-native AI chat.",
   "directories": {
@@ -24,10 +25,14 @@
   "license": "ISC",
   "type": "module",
   "bin": {
-    "docs-armar": "packages/docs-site/bin/armar.mjs"
+    "docs-armar": "packages/docs-site/bin/armar.mjs",
+    "docs-mcp": "packages/docs-site/bin/mcp.mjs"
   },
   "files": [
-    "packages/docs-site/bin/"
+    "packages/docs-site/bin/",
+    "packages/docs-site/agente/sitio.js",
+    "packages/docs-site/agente/fuentes/",
+    "packages/docs-site/plugins/page-text.js"
   ],
   "bugs": {
     "url": "https://github.com/Kiri23/DocsifyTemplate/issues"
