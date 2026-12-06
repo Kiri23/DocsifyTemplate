@@ -40,12 +40,15 @@ test("pages come from the sidebar in order, with the group they sit in", () => {
     "* [GitHub](https://github.com/x/y)",
     "* [One again](/one.md?id=x)",
     "- [Three](/three/)",
+    "* 1\\. Start here",
+    "  * [/a\\_b](/four.md)",
   ].join("\n");
   assert.deepEqual(pagesOf(sidebar, "README.md"), [
     { page: "README.md", title: "Home" },
     { page: "one.md", title: "One", group: "Guides" },
     { page: "two.md", title: "Two", group: "Guides / Deeper" },
     { page: "three/README.md", title: "Three" },
+    { page: "four.md", title: "/a_b", group: "1. Start here" },
   ]);
 });
 

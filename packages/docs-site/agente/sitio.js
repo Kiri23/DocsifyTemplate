@@ -39,7 +39,7 @@ export function pagesOf(sidebar, home) {
     const indent = item[1].replace(/\t/g, "  ").length;
     while (open.length && open.at(-1).indent >= indent) open.pop();
     const link = /\[([^\]]+)\]\(\s*([^)\s]+)/.exec(item[2]);
-    const text = link ? link[1].trim() : item[2].trim();
+    const text = unescape(link ? link[1] : item[2]);
     const group = open.map((o) => o.text).join(" / ");
     open.push({ indent, text });
     if (!link || /^[a-z][a-z0-9+.-]*:/i.test(link[2])) continue;
@@ -50,6 +50,9 @@ export function pagesOf(sidebar, home) {
   }
   return pages;
 }
+
+/** A sidebar text as it reads: "1\\. Start here" is "1. Start here". */
+const unescape = (text) => text.replace(/\\([\\`*_{}[\]()#+\-.!|])/g, "$1").trim();
 
 const PAGES_TOOL = {
   name: "pages",
