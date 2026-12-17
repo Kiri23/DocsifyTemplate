@@ -1,0 +1,85 @@
+/* The companion chat (agente/chat/view.js): the "Ask" button at the bottom right and its panel. On a
+   wide screen the panel is a column at the right edge; on a phone it takes the whole screen.
+   Docsify 5 styles every button[type]; the element in each button selector outranks that. */
+
+button.companion-launcher {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  padding: 10px 18px; border: 0; border-radius: 999px;
+  background: var(--amber); color: var(--amber-ink);
+  font: 600 var(--fs-15)/20px var(--sans); cursor: pointer;
+}
+button.companion-launcher:hover { background: var(--amber-hover); }
+button.companion-launcher:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.companion-open .companion-launcher { display: none; }
+
+.companion {
+  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 41;
+  width: min(440px, calc(100vw - 24px));
+  display: flex; flex-direction: column;
+  background: var(--ink-raised); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  font: 400 var(--fs-15)/1.55 var(--sans);
+}
+.companion[hidden] { display: none; }
+
+.companion-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.companion-title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-17); line-height: 24px; font-weight: 600; }
+.companion-modes { display: flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.companion-modes button[type] { margin: 0; padding: 3px 10px; border: 0; background: none; color: var(--text-soft); font: 500 13px/20px var(--sans); cursor: pointer; }
+.companion-modes button[type][aria-pressed="true"] { background: var(--amber); color: var(--amber-ink); }
+button.companion-icon {
+  height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius); background: none;
+  font: 500 13px/28px var(--sans); color: var(--text-dim); cursor: pointer;
+}
+button.companion-icon:hover { color: var(--text); background: var(--ink); }
+button.companion-close { font-size: 20px; }
+
+.companion-where { margin: 0; padding: 6px 16px; font: 12px/16px var(--mono); color: var(--text-dim); border-bottom: 1px solid var(--line); }
+
+.companion-log { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.companion-empty p { margin: 0 0 10px; color: var(--text-soft); }
+/* The empty panel's suggestions stack. Docsify spaces a button that follows another (specificity 0,2,2); [type] outranks it. */
+.companion-empty button.companion-suggestion[type] {
+  display: block; width: 100%; margin: 0 0 8px; padding: 9px 12px; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink);
+  font: inherit; color: var(--text); cursor: pointer;
+}
+.companion-empty button.companion-suggestion[type]:hover { border-color: var(--amber); }
+
+.companion-msg { padding: 10px 12px; border-radius: var(--radius); overflow-wrap: anywhere; }
+.companion-user { align-self: flex-end; max-width: 85%; background: var(--ink); border: 1px solid var(--line); white-space: pre-wrap; }
+.companion-answer { background: var(--ink); }
+.companion-answer > :first-child { margin-top: 0; }
+.companion-answer > :last-child { margin-bottom: 0; }
+.companion-answer p, .companion-answer ul, .companion-answer ol, .companion-answer blockquote { margin: 0 0 8px; }
+.companion-answer ul, .companion-answer ol { padding-left: 20px; }
+.companion-answer .companion-sub { margin-left: 20px; }
+.companion-answer blockquote { padding-left: 10px; border-left: 2px solid var(--amber); color: var(--text-soft); }
+.companion-answer a { color: var(--amber); text-underline-offset: 2px; }
+.companion-answer code { font-family: var(--mono); font-size: 0.92em; background: var(--ink-code); padding: 1px 4px; border-radius: 4px; }
+.companion-answer pre { margin: 0 0 8px; padding: 10px; background: var(--ink-code); border-radius: var(--radius); overflow-x: auto; white-space: pre-wrap; }
+.companion-answer pre code { background: none; padding: 0; }
+.companion-error { background: var(--ink); color: var(--text); border: 1px dashed var(--del); }
+
+.companion-step { font: 12px/16px var(--mono); color: var(--text-dim); }
+.companion-step summary { cursor: pointer; padding: 2px 0; }
+.companion-step summary::before { content: "tool · "; }
+.companion-step pre { margin: 4px 0 0; max-height: 180px; overflow: auto; padding: 8px; background: var(--ink-code); border-radius: var(--radius); white-space: pre-wrap; }
+
+.companion-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.companion-form textarea {
+  flex: 1; resize: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--ink); color: var(--text); font: inherit;
+}
+.companion-form textarea:focus { outline: none; border-color: var(--amber); }
+button.companion-send {
+  align-self: flex-end; padding: 8px 14px; border: 0; border-radius: var(--radius);
+  background: var(--amber); color: var(--amber-ink); font: 600 13px/20px var(--sans); cursor: pointer;
+}
+button.companion-send:disabled { opacity: 0.55; cursor: progress; }
+
+@media (max-width: 639px) {
+  .companion { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; border: 0; }
+  .companion-open { overflow: hidden; }
+  .companion-launcher { right: 14px; bottom: 14px; }
+}

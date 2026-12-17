@@ -20,6 +20,7 @@ npm run docs:mcp -- <carpeta|url> [--home README.md] [--header "Nombre: valor"] 
 python3 packages/docs-site/test/pr_agente.py         # resúmenes de PR en Chromium, como los ve un agente
 python3 packages/docs-site/test/stepper_agente.py    # el stepper (primitivo propio de UI SDK) como persona y como agente
 python3 packages/docs-site/test/outline_map_agente.py  # el mapa (outline-map, ui-tree de UI SDK) como persona y como agente
+python3 packages/docs-site/test/chat_en_vivo.py --url <deploy> [--header "Nombre: valor"]  # el chat con modelo real: lee y cita, y act
 python3 ~/Code/MyClaudeSkills/bin/kiri-glosario GLOSSARY.md   # vocabulary.ttl de GLOSSARY.md
 npm run docs:armar -- packages/docs-site/docs --root .      # copia GLOSSARY.md al sitio (_catalogo/)
 ```
@@ -35,10 +36,10 @@ DocsifyTemplate/
 │   │   ├── components/      # Componentes integrados (annotated-block, option-picker, outline-map, stepper, terminal) y pr/ (resúmenes de summarize-pr, con UI SDK)
 │   │   ├── plugins/         # file-links.js, glossary-terms.js, ui-sdk.js (elementos ui-* y agente), page-text.js (tool read), pr-terms.js
 │   │   ├── pr/              # Conversor summarize-pr → Markdown (motor puro) y su validador; summarize-pr/ = copia de upstream @72199a8 (NOTICE)
-│   │   ├── agente/          # pagina_mcp.py: una página en Chromium como servidor MCP; sitio.js + fuentes/: pages y read de un sitio entero, sin navegador (bin/mcp.mjs)
+│   │   ├── agente/          # pagina_mcp.py: una página en Chromium como servidor MCP; sitio.js + fuentes/: pages y read de un sitio entero, sin navegador (bin/mcp.mjs); chat.js + chat/: núcleo del chat de los docs (builder, loop, reglas por herramienta, panel)
 │   │   ├── theme/           # Tema prompt-bench (tokens.css, plugins, store)
 │   │   ├── bin/             # CLIs: serve.mjs, check.mjs, armar.mjs, pr.mjs, mcp.mjs (+ lib/)
-│   │   ├── docs/            # Docs y showcase del paquete (incl. propios/retro-semanal.js, prs/<n>.html de summarize-pr y su prs/<n>.md)
+│   │   ├── docs/            # Docs y showcase del paquete (incl. propios/retro-semanal.js, chat/ = datos y plugin del chat de este sitio, prs/<n>.html de summarize-pr y su prs/<n>.md)
 │   │   └── test/            # Suite Node (`node --test`) + recorrido opcional en Chromium
 │   ├── docs-export/
 │   │   ├── motor/           # Núcleo agnóstico (Export, expansión de componentes, mermaid, Pandoc)
@@ -71,4 +72,5 @@ DocsifyTemplate/
 - **Sin build:** El navegador carga `packages/docs-site/` tal cual vía ESM e import map en `site.js`.
 - **El Markdown es el dato:** Los componentes en `packages/docs-site/components/` son objetos `{ name, takes, attrs, read, view }` donde `read` transforma nodos DOM del Markdown en props (o lanza `ShapeError`) y `view` es una función Preact pura. `bin/check.mjs` ejecuta el mismo `read` en Node con `marked` + `linkedom`.
 - **UI SDK, una sola copia de `@ui-sdk/core`:** todo `@ui-sdk/*` entra por el import map de `site.js`, misma versión y `?deps=@ui-sdk/core@<versión>`. Con dos copias el snapshot del agente sale vacío (`test/ui-sdk.test.mjs`, `test/pr_agente.py`). Un componente que UI SDK no trae se hace con `definePrimitive` en `plugins/` (ejemplo: `plugins/stepper.js`), importando los archivos de `@ui-sdk/core` y `define-element` del mismo import map.
+- **El chat: núcleo acá, datos en cada sitio.** `agente/chat.js` (Chat, Role, Mode, Context) y `agente/chat/` no saben de ningún sitio; quién es el chat, los pasos de cada modo y su catálogo viven en la carpeta de docs del sitio (acá, `docs/chat/`). Si un sitio necesita tocar el núcleo, se generaliza el núcleo. Una regla que viene de una herramienta va en `TOOL_RULES` (`agente/chat/prompt.js`), no en los datos de un sitio. El navegador habla con `/api/chat` del mismo sitio; el token de llm-endpoint queda en el servidor (`deploy/Caddyfile`).
 - **Deploy automático en `main`:** `.github/workflows/deploy.yml` publica y despliega a `https://doctemplate.kiri231.com/` en cada push a `main` que toque `packages/docs-site/**`, `package*.json`, `deploy/*` o `deploy.yml`. No trabajar directo sobre `main`.

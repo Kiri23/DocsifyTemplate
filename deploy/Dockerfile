@@ -21,6 +21,11 @@ COPY packages/docs-site/as /srv/as
 COPY packages/docs-site/components /srv/components
 COPY packages/docs-site/plugins /srv/plugins
 COPY packages/docs-site/theme /srv/theme
+# The companion chat (agente/chat.js) and the site's tools it reads with (agente/sitio.js over fuentes/url.js).
+COPY packages/docs-site/agente/sitio.js /srv/agente/sitio.js
+COPY packages/docs-site/agente/fuentes/url.js /srv/agente/fuentes/url.js
+COPY packages/docs-site/agente/chat.js /srv/agente/chat.js
+COPY packages/docs-site/agente/chat /srv/agente/chat
 # The diffs of a PR summary count their lines with summarize-pr's own code (components/pr/code-lines.js).
 COPY packages/docs-site/pr/summarize-pr/shown-lines.mjs /srv/pr/summarize-pr/shown-lines.mjs
 

@@ -17,6 +17,38 @@
 		Cache-Control no-cache
 	}
 
+	# El chat de los docs (docs/chat/plugin.js): el navegador manda acá un pedido en formato OpenAI y
+	# esto lo pasa a llm-endpoint con el token HTTPS de una VM de exe.dev (README de llm-endpoint,
+	# «Quién puede usarlo»). El token sale de LLM_ENDPOINT_TOKEN al arrancar el contenedor: nunca está
+	# en git, en la imagen ni en lo que vuelve al navegador. Sin él, /api/chat contesta 503 y el panel
+	# dice que el chat está apagado; producción no lo pasa (compose.prod.yaml).
+	handle /api/chat {
+		@notPost not method POST
+		respond @notPost 405
+		@off expression `{env.LLM_ENDPOINT_TOKEN} == ""`
+		header @off Content-Type application/json
+		respond @off `{"error":{"message":"El chat está apagado: este deploy no tiene LLM_ENDPOINT_TOKEN.","code":"chat_off"}}` 503
+		request_body {
+			max_size 2MB
+		}
+		rewrite * /v1/chat/completions
+		reverse_proxy https://llm-endpoint.exe.xyz {
+			header_up Host {upstream_hostport}
+			header_up X-Exedev-Authorization "Bearer {env.LLM_ENDPOINT_TOKEN}"
+			# Nada de la sesión del lector sigue: ni sus cookies, ni el login de exe.dev de este sitio, ni su IP.
+			header_up -Cookie
+			header_up -Authorization
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -X-ExeDev-Email
+			header_up -X-ExeDev-UserID
+			header_down -Set-Cookie
+			transport http {
+				response_header_timeout 120s
+			}
+		}
+	}
+
 	# / sirve packages/docs-site/docs/ junto con el runtime de docs-site (site.js, as/, components/,
 	# plugins/, theme/). Sin `try_files`: una ruta que no existe da 404, que es lo que Docsify espera
 	# para resolver _sidebar.md y detectar páginas faltantes.
