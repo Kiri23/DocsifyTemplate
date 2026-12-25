@@ -18,6 +18,7 @@ import "@ui-sdk/web/tree";
 import { createAgent, registerTools } from "@ui-sdk/web/agent";
 import { defineStepper } from "./stepper.js";
 import { defineCopyButton } from "./copy-button.js";
+import { allowOutput, defineRunButton } from "./run-button.js";
 import { pageText, readTool } from "./page-text.js";
 
 /**
@@ -29,7 +30,11 @@ export function uiSdk({ allow = () => true } = {}) {
   // Our own primitives, next to UI SDK's elements: the bridge sees them alike.
   defineStepper();
   defineCopyButton();
-  const agent = createAgent({ allow });
+  defineRunButton();
+  const agent = createAgent({
+    // The site's rule first; then the reader, for the output of a private example (run-button.js).
+    allow: async (step, options) => (await allow(step, options)) && allowOutput(step, options),
+  });
   const read = readTool();
   // For an agent that drives the browser (Playwright, an extension, agente/pagina_mcp.py): UI SDK's
   // agent as it is, and the page's `read` with its description beside it.

@@ -14,6 +14,7 @@
   * [Traer tu propia UI](/traer-tu-ui.md)
   * [Resúmenes de PR (summarize-pr)](/resumenes-de-pr.md)
   * [Un chat en tus docs](/chat.md)
+  * [Correr los ejemplos de una página](/correr-ejemplos.md)
 * Referencia
   * [annotated-block](/componentes/annotated-block.md)
   * [option-picker](/componentes/option-picker.md)

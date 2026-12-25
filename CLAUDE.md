@@ -20,6 +20,7 @@ npm run docs:mcp -- <carpeta|url> [--home README.md] [--header "Nombre: valor"] 
 python3 packages/docs-site/test/pr_agente.py         # resúmenes de PR en Chromium, como los ve un agente
 python3 packages/docs-site/test/stepper_agente.py    # el stepper (primitivo propio de UI SDK) como persona y como agente
 python3 packages/docs-site/test/outline_map_agente.py  # el mapa (outline-map, ui-tree de UI SDK) como persona y como agente
+python3 packages/docs-site/test/run_button_agente.py  # el botón de correr como persona y como agente
 python3 packages/docs-site/test/chat_en_vivo.py --url <deploy> [--header "Nombre: valor"]  # el chat con modelo real: lee y cita, y act
 python3 ~/Code/MyClaudeSkills/bin/kiri-glosario GLOSSARY.md   # vocabulary.ttl de GLOSSARY.md
 npm run docs:armar -- packages/docs-site/docs --root .      # copia GLOSSARY.md al sitio (_catalogo/)
@@ -34,7 +35,7 @@ DocsifyTemplate/
 │   │   ├── site.js          # Entrada en una línea (import map, tema, plugins, componentes)
 │   │   ├── as/              # Parser de marcas <!-- as: ... -->, shapes, helpers Typst y montaje Preact
 │   │   ├── components/      # Componentes integrados (annotated-block, option-picker, outline-map, stepper, terminal) y pr/ (resúmenes de summarize-pr, con UI SDK)
-│   │   ├── plugins/         # file-links.js, glossary-terms.js, ui-sdk.js (elementos ui-* y agente), page-text.js (tool read), pr-terms.js
+│   │   ├── plugins/         # file-links.js, glossary-terms.js, ui-sdk.js (elementos ui-* y agente), run-button.js + run-client.js (correr un ejemplo en el aparato de quien lee; guía en docs/correr-ejemplos.md), page-text.js (tool read), pr-terms.js
 │   │   ├── pr/              # Conversor summarize-pr → Markdown (motor puro) y su validador; summarize-pr/ = copia de upstream @72199a8 (NOTICE)
 │   │   ├── agente/          # pagina_mcp.py: una página en Chromium como servidor MCP; sitio.js + fuentes/: pages y read de un sitio entero, sin navegador (bin/mcp.mjs); chat.js + chat/: núcleo del chat de los docs (builder, loop, reglas por herramienta, panel)
 │   │   ├── theme/           # Tema prompt-bench (tokens.css, plugins, store)
