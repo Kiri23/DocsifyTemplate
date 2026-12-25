@@ -1,0 +1,39 @@
+/* "Run" under a code block (plugins/run-button.js): the button across the window, the key the first
+   time and the output, inside the same frame. The output's own styles are in its shadow root.
+   Docsify 5 styles every button[type]; the element in each button selector outranks that. */
+
+.window button.run-button[type] {
+  display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0; border-top: 1px solid var(--code-line, var(--line)); border-radius: 0; background: none;
+  color: var(--amber); font: 600 var(--fs-15)/1 var(--sans); cursor: pointer;
+}
+.window button.run-button[type]:hover { background: color-mix(in srgb, var(--amber) 12%, transparent); }
+.window button.run-button[type]:focus-visible,
+.run-key :focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+
+.run-key:not([hidden]) { display: flex; gap: 8px; padding: 10px 12px; }
+.run-key input {
+  flex: 1; min-width: 0; min-height: 42px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--ink); color: var(--text); font: 16px var(--mono);
+}
+.run-key button[type] {
+  min-height: 42px; margin: 0; padding: 0 14px; border: 0; border-radius: var(--radius);
+  background: var(--amber); color: var(--amber-ink); font: 600 var(--fs-15) var(--sans); cursor: pointer;
+}
+
+dialog.run-ask {
+  width: min(440px, calc(100vw - 32px)); padding: 18px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--ink-raised); color: var(--text); font: 400 var(--fs-15)/1.5 var(--sans);
+}
+dialog.run-ask::backdrop { background: color-mix(in srgb, var(--ink) 70%, transparent); }
+.run-ask p { margin: 0 0 12px; }
+.run-ask code { display: block; overflow-wrap: anywhere; font: var(--fs-code)/1.5 var(--mono); }
+.run-ask .run-output { margin: 12px 0; border-radius: var(--radius); background: var(--ink-code); }
+.run-ask-actions { display: flex; gap: 8px; }
+.run-ask-actions button[type] {
+  flex: 1; min-height: 44px; margin: 0; border: 1px solid var(--line); border-radius: var(--radius);
+  background: none; color: var(--text); font: 600 var(--fs-15) var(--sans); cursor: pointer;
+}
+.run-ask-actions button.run-allow[type] { border-color: var(--amber); background: var(--amber); color: var(--amber-ink); }
