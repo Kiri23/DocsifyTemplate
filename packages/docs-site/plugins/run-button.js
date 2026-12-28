@@ -24,11 +24,13 @@
 //
 // An example that takes text gets a field above its button, UI SDK's ui-textarea, so an agent writes in it
 // with act's setValue: data-run-input="<label>", and optionally data-run-value="<first text>" and
-// data-run-max="<characters>" (600). The text goes to the runner next to the id, never as a command.
+// data-run-max="<characters>" (600). An output that is Markdown, like a model's answer, is drawn as such with
+// data-run-markdown; agents still get its text. The text goes to the runner next to the id, never as a command.
 import { definePrimitive } from "@ui-sdk/core/primitive";
 import { createChange } from "@ui-sdk/core/input-source";
 import { createParts, wrappedButton } from "@ui-sdk/web/define-element";
 import "@ui-sdk/web/textarea";
+import { renderMarkdown } from "../agente/chat/markdown.js";
 import { runExample } from "./run-client.js";
 
 /** The most text a field takes when its example does not say. */
@@ -201,21 +203,43 @@ const OUTPUT_STYLE = `
   pre { margin: 0; padding: 12px 16px; max-height: 45vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
     font: var(--fs-code, 13px)/1.5 var(--mono); color: var(--code-text, var(--text)); }
   p { margin: 0; padding: 9px 16px; font: 14px/1.45 var(--sans); color: var(--code-dim, var(--text-dim)); }
-  pre:empty, p:empty { display: none; }`;
+  pre:empty, p:empty, .md:empty { display: none; }
+  .md { padding: 14px 16px; max-height: 60vh; overflow: auto; overflow-wrap: anywhere; font: var(--fs-15, 15px)/1.6 var(--sans); color: var(--text); }
+  .md > * { margin: 0 0 12px; padding: 0; font: inherit; color: inherit; }
+  .md > :last-child { margin-bottom: 0; }
+  .md .md-heading { margin-top: 18px; font-size: 1.05em; }
+  .md .md-heading:is([data-level="1"], [data-level="2"]) { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1.2em; }
+  .md :is(ul, ol) { padding-left: 22px; }
+  .md .companion-sub { margin-left: 20px; }
+  .md li { margin: 4px 0; }
+  .md blockquote { padding-left: 12px; border-left: 2px solid var(--line); color: var(--text-dim); }
+  .md a { color: inherit; }
+  .md code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); font: .88em/1.5 var(--mono); }
+  .md pre { padding: 10px 12px; max-height: none; border: 1px solid var(--line); border-radius: var(--radius); white-space: pre-wrap; }
+  .md pre code { padding: 0; background: none; font: var(--fs-code, 13px)/1.5 var(--mono); }
+  .md .md-table { overflow-x: auto; }
+  .md table { border-collapse: collapse; overflow-wrap: normal; }
+  .md :is(th, td) { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .md .md-add { color: var(--add); }
+  .md .md-del { color: var(--del); }
+  .md :is(.md-at, .md-file) { color: var(--text-dim); }`;
 
 /** The output under a command, out of reach of anything that reads the page's DOM. */
-function outputBox(wording) {
+function outputBox(wording, isMarkdown = false) {
   const host = make("div", { className: "run-output" });
-  const pre = make("pre", { tabIndex: 0, ariaLabel: wording.output });
+  let text = "";
+  const shown = make(isMarkdown ? "div" : "pre", { tabIndex: 0, ariaLabel: wording.output, className: isMarkdown ? "md" : "" });
+  if (isMarkdown) shown.setAttribute("role", "region");
+  const show = () => { if (isMarkdown) shown.innerHTML = renderMarkdown(text); else shown.textContent = text; };
   const note = make("p");
   note.setAttribute("role", "status");
-  host.attachShadow({ mode: "closed" }).append(make("style", { textContent: OUTPUT_STYLE }), pre, note);
+  host.attachShadow({ mode: "closed" }).append(make("style", { textContent: OUTPUT_STYLE }), shown, note);
   return {
     host,
-    clear() { pre.textContent = ""; note.textContent = ""; },
-    add(text) { pre.append(text); },
-    say(text) { note.textContent = text; },
-    text: () => pre.textContent,
+    clear() { text = ""; show(); note.textContent = ""; },
+    add(part) { text += part; show(); },
+    say(words) { note.textContent = words; },
+    text: () => text,
   };
 }
 
@@ -238,9 +262,9 @@ function inputField(ask) {
   return { host: make("label", { className: "run-input" }, make("span", { textContent: ask.label }), wrapped), text: () => area.value.trim() };
 }
 
-function runControls({ url, wording, hint, keys }, { id, isPrivate, command, ask }) {
+function runControls({ url, wording, hint, keys }, { id, isPrivate, isMarkdown, command, ask }) {
   const field = inputField(ask);
-  const box = outputBox(wording);
+  const box = outputBox(wording, isMarkdown);
   const input = make("input", { type: "password", autocomplete: "off", placeholder: wording.key, ariaLabel: wording.key });
   const form = make("form", { className: "run-key", hidden: true }, input, make("button", { type: "submit", textContent: wording.save }));
   const askKey = (why) => {
@@ -329,7 +353,7 @@ export class RunButtons {
           const frame = (mark.closest("p") ?? mark).nextElementSibling;
           if (!frame?.classList.contains("window") || frame.querySelector("as-run-button")) continue;
           const command = frame.querySelector("pre").textContent.trim();
-          frame.append(...runControls(settings, { id: mark.dataset.run, isPrivate: "runPrivate" in mark.dataset, command, ask: askOf(mark) }));
+          frame.append(...runControls(settings, { id: mark.dataset.run, isPrivate: "runPrivate" in mark.dataset, isMarkdown: "runMarkdown" in mark.dataset, command, ask: askOf(mark) }));
         }
       });
     };

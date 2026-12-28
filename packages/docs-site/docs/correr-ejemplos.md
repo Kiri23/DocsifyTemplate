@@ -69,6 +69,16 @@ await window.agent.act({ steps: [
 ] });
 ```
 
+### Una salida en Markdown
+
+Si el programita devuelve Markdown, como la respuesta de un modelo, agregá `data-run-markdown`: la página la
+dibuja con títulos, listas, tablas y cambios de código (un bloque `diff`). El HTML que traiga se ve como
+texto. Un agente recibe el Markdown tal cual.
+
+````md
+**Pregúntale al skill** <span data-run="a7b8" data-run-markdown>solo lee</span>
+````
+
 ## Lo que ve un agente
 
 | Acción | Qué hace |
