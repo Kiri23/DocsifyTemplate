@@ -52,8 +52,9 @@ export function renderMarkdown(markdown) {
     if (fence) {
       // Only a line of as many backticks closes it, so a block can show another block.
       const closes = (text) => /^\s*`+\s*$/.test(text) && text.trim().length >= fence[1].length;
+      const indent = new RegExp(`^\\s{0,${line.search(/\S/)}}`);
       const body = [];
-      for (i++; i < lines.length && !closes(lines[i]); i++) body.push(lines[i]);
+      for (i++; i < lines.length && !closes(lines[i]); i++) body.push(lines[i].replace(indent, ''));
       i++;
       blocks.push(codeBlock(body, fence[2]));
     } else if (line.includes('|') && isRule(lines[i + 1])) {
@@ -78,9 +79,9 @@ export function renderMarkdown(markdown) {
     } else if (/^\s*>/.test(line)) {
       const quote = [];
       for (; i < lines.length && /^\s*>/.test(lines[i]); i++) quote.push(lines[i].replace(/^\s*>\s?/, ''));
-      blocks.push(`<blockquote>${inline(quote.join(' '))}</blockquote>`);
-    } else if (/^#{1,6}\s/.test(line)) {
-      blocks.push(`<p class="md-heading" data-level="${line.match(/^#+/)[0].length}"><strong>${inline(line.replace(/^#+\s*/, ''))}</strong></p>`);
+      blocks.push(`<blockquote>${renderMarkdown(quote.join('\n'))}</blockquote>`);
+    } else if (/^\s*#{1,6}\s/.test(line)) {
+      blocks.push(`<p class="md-heading" data-level="${line.trim().match(/^#+/)[0].length}"><strong>${inline(line.replace(/^\s*#+\s*/, ''))}</strong></p>`);
       i++;
     } else if (line.trim() === '') {
       i++;

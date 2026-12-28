@@ -213,6 +213,8 @@ const OUTPUT_STYLE = `
   .md .companion-sub { margin-left: 20px; }
   .md li { margin: 4px 0; }
   .md blockquote { padding-left: 12px; border-left: 2px solid var(--line); color: var(--text-dim); }
+  .md blockquote > * { margin: 0 0 10px; }
+  .md blockquote > :last-child { margin: 0; }
   .md a { color: inherit; }
   .md code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); font: .88em/1.5 var(--mono); }
   .md pre { padding: 10px 12px; max-height: none; border: 1px solid var(--line); border-radius: var(--radius); white-space: pre-wrap; }
