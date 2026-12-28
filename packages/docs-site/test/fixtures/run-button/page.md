@@ -18,6 +18,12 @@ clipboard-get
 echo it
 ```
 
+**Markdown** <span data-run="markdown" data-run-markdown>reads</span>
+
+```bash
+answer
+```
+
 **No button**
 
 ```bash

@@ -279,3 +279,15 @@ test("an answer is drawn escaped, and links open only this site or https", () =>
   assert.ok(!html.includes("<script>"));
   assert.match(html, /<ul class="companion-sub">/);
 });
+
+test("an answer draws tables, longer fences, diffs and list items that go on", () => {
+  const table = renderMarkdown("Mirá:\n| Pan | `a|b` |\n|---|:-:|\n| <b>rye</b> | **2** |\n\nfin");
+  assert.match(table, /<p>Mirá:<\/p>.*<th>Pan<\/th><th><code>a\|b<\/code><\/th>.*<td>&lt;b&gt;rye&lt;\/b&gt;<\/td><td><strong>2<\/strong><\/td>.*<p>fin<\/p>/);
+  const diff = renderMarkdown("````diff\n--- a.md\n+```js\n-<i>\n igual\n```\n````\nfuera");
+  assert.match(diff, /md-file">--- a\.md<.*\n<span class="md-add">\+```js<.*\n<span class="md-del">-&lt;i&gt;<.*\n igual\n```<\/code><\/pre><p>fuera<\/p>/);
+  assert.equal(renderMarkdown("> uno\n>\n> **dos**"), "<blockquote><p>uno</p><p><strong>dos</strong></p></blockquote>");
+  assert.match(renderMarkdown("- a:\n  ```js\n  if (x)\n    y\n  ```"), /<pre><code>if \(x\)\n  y<\/code>/);
+  assert.match(renderMarkdown("  # sangrado"), /data-level="1"><strong>sangrado</);
+  assert.match(renderMarkdown("- uno\n  sigue\n- dos"), /<li>uno sigue<\/li><li>dos<\/li>/);
+  assert.match(renderMarkdown("a | b\nno es tabla"), /^<p>a \| b no es tabla<\/p>$/);
+});

@@ -1,5 +1,6 @@
-// The model's answer as HTML, for the chat's bubbles. Only the little Markdown an answer uses: paragraphs,
-// lists, code blocks, inline code, bold, italics, quotes and links. Everything is escaped first, so a page
+// The model's answer as HTML, for the chat's bubbles and a run's output (plugins/run-button.js). Only the
+// Markdown an answer uses: paragraphs, headings, lists, tables, code blocks, diffs, inline code, bold, italics,
+// quotes and links. Everything is escaped first, so a page
 // the model quoted can't put HTML or scripts on the site; a link opens only a page of this site (#/…) or
 // an https address.
 // chat/view.js calls this for each answer. Ported from pstack-skills (docs/theme/chat/markdown.js, #20).
@@ -24,6 +25,22 @@ function inline(text) {
   return out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 }
 
+const FENCE = /^\s*(`{3,})\s*([\w-]*)/;
+const ITEM = /^\s*([-*]|\d+\.)\s+/;
+const isRule = (line) => /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(line ?? '') && line.includes('|');
+
+/** The cells of a table's row. A bar inside inline code, or after a backslash, is part of its cell. */
+const cells = (row) => (row.trim().replace(/^\||\|$/g, '').match(/(?:`[^`]*`|\\.|[^|])+/g) ?? []).map((cell) => inline(cell.trim().replace(/\\\|/g, '|')));
+
+const MARK = { '+': 'md-add', '-': 'md-del', '@': 'md-at' };
+function codeBlock(lines, language) {
+  if (language !== 'diff') return `<pre><code>${escape(lines.join('\n'))}</code></pre>`;
+  return `<pre class="md-diff"><code>${lines.map((line) => {
+    const mark = /^(\+\+\+|---) /.test(line) ? 'md-file' : MARK[line[0]];
+    return mark ? `<span class="${mark}">${escape(line)}</span>` : escape(line);
+  }).join('\n')}</code></pre>`;
+}
+
 /** @param {string} markdown */
 export function renderMarkdown(markdown) {
   const blocks = [];
@@ -31,11 +48,20 @@ export function renderMarkdown(markdown) {
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
-    if (/^\s*```/.test(line)) {
+    const fence = line.match(FENCE);
+    if (fence) {
+      // Only a line of as many backticks closes it, so a block can show another block.
+      const closes = (text) => /^\s*`+\s*$/.test(text) && text.trim().length >= fence[1].length;
+      const indent = new RegExp(`^\\s{0,${line.search(/\S/)}}`);
       const body = [];
-      for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) body.push(lines[i]);
+      for (i++; i < lines.length && !closes(lines[i]); i++) body.push(lines[i].replace(indent, ''));
       i++;
-      blocks.push(`<pre><code>${escape(body.join('\n'))}</code></pre>`);
+      blocks.push(codeBlock(body, fence[2]));
+    } else if (line.includes('|') && isRule(lines[i + 1])) {
+      const head = cells(line);
+      const rows = [];
+      for (i += 2; i < lines.length && lines[i].includes('|'); i++) rows.push(`<tr>${cells(lines[i]).map((cell) => `<td>${cell}</td>`).join('')}</tr>`);
+      blocks.push(`<div class="md-table"><table><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
     } else if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
       // A numbered list keeps its numbers when the model splits it with blank lines or sub-points;
       // an indented list sits under the item above it.
@@ -43,20 +69,26 @@ export function renderMarkdown(markdown) {
       const start = ordered ? parseInt(line, 10) : 1;
       const nested = /^\s{2,}/.test(line) ? ' class="companion-sub"' : '';
       const items = [];
-      for (; i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i]) && /^\s{2,}/.test(lines[i]) === Boolean(nested); i++) items.push(`<li>${inline(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''))}</li>`);
+      while (i < lines.length && ITEM.test(lines[i]) && /^\s{2,}/.test(lines[i]) === Boolean(nested)) {
+        const item = [lines[i++].replace(ITEM, '')];
+        // An item can go on, indented, on the next lines.
+        while (/^\s{2,}\S/.test(lines[i] ?? '') && !ITEM.test(lines[i]) && !FENCE.test(lines[i])) item.push(lines[i++].trim());
+        items.push(`<li>${inline(item.join(' '))}</li>`);
+      }
       blocks.push(ordered ? `<ol${nested}${start > 1 ? ` start="${start}"` : ''}>${items.join('')}</ol>` : `<ul${nested}>${items.join('')}</ul>`);
     } else if (/^\s*>/.test(line)) {
       const quote = [];
       for (; i < lines.length && /^\s*>/.test(lines[i]); i++) quote.push(lines[i].replace(/^\s*>\s?/, ''));
-      blocks.push(`<blockquote>${inline(quote.join(' '))}</blockquote>`);
-    } else if (/^#{1,6}\s/.test(line)) {
-      blocks.push(`<p><strong>${inline(line.replace(/^#+\s*/, ''))}</strong></p>`);
+      blocks.push(`<blockquote>${renderMarkdown(quote.join('\n'))}</blockquote>`);
+    } else if (/^\s*#{1,6}\s/.test(line)) {
+      blocks.push(`<p class="md-heading" data-level="${line.trim().match(/^#+/)[0].length}"><strong>${inline(line.replace(/^\s*#+\s*/, ''))}</strong></p>`);
       i++;
     } else if (line.trim() === '') {
       i++;
     } else {
       const para = [];
-      for (; i < lines.length && lines[i].trim() !== '' && !/^\s*(```|>|[-*]\s|\d+\.\s|#{1,6}\s)/.test(lines[i]); i++) para.push(lines[i]);
+      const isTable = (at) => lines[at].includes('|') && isRule(lines[at + 1]);
+      for (; i < lines.length && lines[i].trim() !== '' && !isTable(i) && !/^\s*(```|>|[-*]\s|\d+\.\s|#{1,6}\s)/.test(lines[i]); i++) para.push(lines[i]);
       blocks.push(`<p>${inline(para.join(' '))}</p>`);
     }
   }

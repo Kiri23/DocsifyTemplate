@@ -20,6 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 KEY = "the-key"
+MARKDOWN = "## Answer\n\n**bold** <img src=x onerror=alert(1)>\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"
 failures = []
 
 
@@ -42,7 +43,7 @@ def runner(route):
     if request.headers.get("authorization") != f"Bearer {KEY}":
         return route.fulfill(status=401, headers=cors, body="{}")
     body = json.loads(request.post_data)
-    text = f"output of {body['id']}{' with ' + body['input'] if 'input' in body else ''}\n"
+    text = MARKDOWN if body["id"] == "markdown" else f"output of {body['id']}{' with ' + body['input'] if 'input' in body else ''}\n"
     lines = [{"texto": text}, {"fin": {"codigo": 0, "cortado": None}}]
     return route.fulfill(status=200, headers=cors, body="".join(json.dumps(line) + "\n" for line in lines))
 
@@ -58,7 +59,7 @@ def act(command, *actions):
 def run(page):
     buttons = page.locator(".run-button")
     status = "document.querySelector('.run-button').dataset.status"
-    check("only the marked examples have a button", buttons.count() == 3, buttons.count())
+    check("only the marked examples have a button", buttons.count() == 4, buttons.count())
     out = page.evaluate(act("getprop", "run"))
     check("without the key the agent is told why", not out["ok"] and "key" in out["error"]["message"], out)
 
@@ -96,6 +97,22 @@ def run(page):
     for value, why in (("", "Write something"), ("x" * 21, "too long")):
         out = with_text(value)
         check(f"a text of {len(value)} characters does not run", not out["ok"] and why in out["error"]["message"], out)
+
+    drawn = """(() => {
+      const button = document.querySelectorAll('as-run-button')[3];
+      const box = button.parentElement.querySelector('.run-output');
+      return { text: button.example.text(), height: box.getBoundingClientRect().height };
+    })()"""
+    page.evaluate("""(() => {
+      const set = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML').set;
+      Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get() { return ''; }, set(html) { if (this.className === 'md') window.drawn = this; set.call(this, html); } });
+    })()""")
+    page.locator(".run-button").nth(3).click()
+    page.wait_for_function("document.querySelectorAll('.run-button')[3].dataset.status === 'done'")
+    page.wait_for_timeout(100)
+    seen = page.evaluate("({ tags: ['strong', 'table', 'img'].map((tag) => window.drawn.querySelectorAll(tag).length), text: window.drawn.innerText })")
+    check("a Markdown output is drawn, with its HTML as text", seen["tags"] == [2, 1, 0] and "**" not in seen["text"] and "<img" in seen["text"], seen)
+    check("an agent still gets its Markdown", page.evaluate(drawn)["text"] == MARKDOWN)
 
     def ask(answer):
         page.evaluate(f"window.answer = {act('clipboard-get', 'run', 'output')}; 0")
