@@ -209,12 +209,12 @@ const OUTPUT_STYLE = `
   .md > :last-child { margin-bottom: 0; }
   .md .md-heading { margin-top: 18px; font-size: 1.05em; }
   .md .md-heading:is([data-level="1"], [data-level="2"]) { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1.2em; }
-  .md :is(ul, ol) { padding-left: 22px; }
   .md .companion-sub { margin-left: 20px; }
   .md li { margin: 4px 0; }
   .md blockquote { padding-left: 12px; border-left: 2px solid var(--line); color: var(--text-dim); }
-  .md blockquote > * { margin: 0 0 10px; }
+  .md blockquote > * { margin: 0 0 10px; padding: 0; font: inherit; color: inherit; }
   .md blockquote > :last-child { margin: 0; }
+  .md :is(ul, ol) { padding-left: 22px; }
   .md a { color: inherit; }
   .md code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); font: .88em/1.5 var(--mono); }
   .md pre { padding: 10px 12px; max-height: none; border: 1px solid var(--line); border-radius: var(--radius); white-space: pre-wrap; }
