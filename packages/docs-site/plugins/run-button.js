@@ -21,11 +21,18 @@
 //
 // and marks each example with an element before its code block: data-run="<id>", plus
 // data-run-private when an agent has to ask before it reads the output.
+//
+// An example that takes text gets a field above its button, UI SDK's ui-textarea, so an agent writes in it
+// with act's setValue: data-run-input="<label>", and optionally data-run-value="<first text>" and
+// data-run-max="<characters>" (600). The text goes to the runner next to the id, never as a command.
 import { definePrimitive } from "@ui-sdk/core/primitive";
 import { createChange } from "@ui-sdk/core/input-source";
 import { createParts, wrappedButton } from "@ui-sdk/web/define-element";
+import "@ui-sdk/web/textarea";
 import { runExample } from "./run-client.js";
 
+/** The most text a field takes when its example does not say. */
+const INPUT_CHARS = 600;
 /** The most output an agent gets; the reader sees all of it. */
 const AGENT_CHARS = 8000;
 
@@ -46,6 +53,8 @@ const WORDING = {
   tooMuch: "Too much output: this is the start.",
   empty: "Done, with no output.",
   exit: "Exit code",
+  needsInput: "Write something first.",
+  longInput: "That text is too long. The most characters it takes:",
   ask: "An agent wants to read this output. It would be sent to its model.",
   allow: "Let it read",
   deny: "No",
@@ -219,7 +228,18 @@ function keyStore(name) {
   };
 }
 
-function runControls({ url, wording, hint, keys }, { id, isPrivate, command }) {
+/** The field of an example that takes text, or nothing for one that doesn't. */
+function inputField(ask) {
+  if (!ask) return undefined;
+  const area = make("textarea", { rows: 2, maxLength: ask.max, value: ask.value });
+  const wrapped = document.createElement("ui-textarea");
+  wrapped.setAttribute("auto-resize", "");
+  wrapped.append(area);
+  return { host: make("label", { className: "run-input" }, make("span", { textContent: ask.label }), wrapped), text: () => area.value.trim() };
+}
+
+function runControls({ url, wording, hint, keys }, { id, isPrivate, command, ask }) {
+  const field = inputField(ask);
   const box = outputBox(wording);
   const input = make("input", { type: "password", autocomplete: "off", placeholder: wording.key, ariaLabel: wording.key });
   const form = make("form", { className: "run-key", hidden: true }, input, make("button", { type: "submit", textContent: wording.save }));
@@ -248,10 +268,13 @@ function runControls({ url, wording, hint, keys }, { id, isPrivate, command }) {
       box.clear();
       form.hidden = true;
       const fail = (message) => { box.say(message); return new Error(message); };
+      const input = field?.text();
+      if (input === "") throw fail(wording.needsInput);
+      if (field && input.length > ask.max) throw fail(`${wording.longInput} ${ask.max}`);
       if (!keys.get()) throw fail(askKey(wording.needsKey));
       box.say(wording.running);
       try {
-        const end = await runExample(url, { id, key: keys.get(), signal, onText: box.add });
+        const end = await runExample(url, { id, input, key: keys.get(), signal, onText: box.add });
         box.say(ending(end));
         return end;
       } catch (error) {
@@ -270,8 +293,12 @@ function runControls({ url, wording, hint, keys }, { id, isPrivate, command }) {
     input.value = "";
     button.click();
   });
-  return [host, form, box.host];
+  return [...(field ? [field.host] : []), host, form, box.host];
 }
+
+const askOf = ({ dataset }) => (dataset.runInput
+  ? { label: dataset.runInput, value: dataset.runValue ?? "", max: Number(dataset.runMax) || INPUT_CHARS }
+  : undefined);
 
 export class RunButtons {
   #data;
@@ -302,7 +329,7 @@ export class RunButtons {
           const frame = (mark.closest("p") ?? mark).nextElementSibling;
           if (!frame?.classList.contains("window") || frame.querySelector("as-run-button")) continue;
           const command = frame.querySelector("pre").textContent.trim();
-          frame.append(...runControls(settings, { id: mark.dataset.run, isPrivate: "runPrivate" in mark.dataset, command }));
+          frame.append(...runControls(settings, { id: mark.dataset.run, isPrivate: "runPrivate" in mark.dataset, command, ask: askOf(mark) }));
         }
       });
     };

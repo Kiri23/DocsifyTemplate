@@ -68,6 +68,7 @@
     "@ui-sdk/web/segmented-control": uiSdk("segmented-control"),
     "@ui-sdk/web/hover-card": uiSdk("hover-card"),
     "@ui-sdk/web/tree": uiSdk("tree"),
+    "@ui-sdk/web/textarea": uiSdk("textarea"),
     "@ui-sdk/web/agent": uiSdk("agent"),
     // For a primitive of our own (plugins/stepper.js): the same files the elements above load.
     "@ui-sdk/web/define-element": uiSdk("dist/define-element.js"),

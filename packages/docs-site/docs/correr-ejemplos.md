@@ -51,6 +51,24 @@ termux-clipboard-get
 ```
 ````
 
+### Un ejemplo que recibe texto
+
+Con `data-run-input` sale un campo encima del botón. El texto viaja junto al id; el programita lo trata como
+dato de ese ejemplo, revisa el largo y nunca lo mete en un comando:
+
+````md
+**Dilo con tus palabras** <span data-run="e5f6" data-run-input="Tu pedido" data-run-value="Quiero…" data-run-max="600">solo lee</span>
+````
+
+El chat escribe en el mismo campo con `setValue`, y después usa el botón:
+
+```js
+await window.agent.act({ steps: [
+  { ref: "Tu pedido", action: "setValue", args: ["Quiero aprender inglés"] },
+  { ref: "c7", action: "run" }, { ref: "c7", action: "output" },
+] });
+```
+
 ## Lo que ve un agente
 
 | Acción | Qué hace |

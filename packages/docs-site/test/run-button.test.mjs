@@ -51,6 +51,10 @@ test("a run gives its output without terminal codes, and how it ended", async ()
   assert.deepEqual(await run("ok"), { exit: 0, cut: null, text: "batería 74\n" });
   assert.equal(seen.at(-1), '{"id":"ok"}', "only the id travels, never a command");
 });
+test("the text of an example's field goes next to its id", async () => {
+  await runExample(url, { id: "ok", input: "$(ls) hola", key: "k", onText() {} });
+  assert.deepEqual(JSON.parse(seen.at(-1)), { id: "ok", input: "$(ls) hola" });
+});
 test("a run that the runner stops says why", async () => {
   assert.deepEqual(await run("cut"), { exit: null, cut: "tiempo", text: "a" });
 });
