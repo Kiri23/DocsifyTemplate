@@ -41,7 +41,8 @@ def runner(route):
         return route.fulfill(status=204, headers=cors)
     if request.headers.get("authorization") != f"Bearer {KEY}":
         return route.fulfill(status=401, headers=cors, body="{}")
-    text = f"output of {json.loads(request.post_data)['id']}\n"
+    body = json.loads(request.post_data)
+    text = f"output of {body['id']}{' with ' + body['input'] if 'input' in body else ''}\n"
     lines = [{"texto": text}, {"fin": {"codigo": 0, "cortado": None}}]
     return route.fulfill(status=200, headers=cors, body="".join(json.dumps(line) + "\n" for line in lines))
 
@@ -57,7 +58,7 @@ def act(command, *actions):
 def run(page):
     buttons = page.locator(".run-button")
     status = "document.querySelector('.run-button').dataset.status"
-    check("only the marked examples have a button", buttons.count() == 2, buttons.count())
+    check("only the marked examples have a button", buttons.count() == 3, buttons.count())
     out = page.evaluate(act("getprop", "run"))
     check("without the key the agent is told why", not out["ok"] and "key" in out["error"]["message"], out)
 
@@ -75,6 +76,26 @@ def run(page):
 
     out = page.evaluate(act("getprop", "run", "output"))
     check("an agent runs it and reads it", out["ok"] and out["steps"][1]["result"]["text"] == "output of open\n", out)
+
+    person = page.locator(".run-input textarea")
+    person.fill("typed by hand")
+    page.locator(".run-button").nth(2).click()
+    page.wait_for_function("document.querySelectorAll('.run-button')[2].dataset.status === 'done'")
+    text = page.evaluate("document.querySelectorAll('as-run-button')[2].example.text()")
+    check("a person's text goes to the example", text == "output of echo with typed by hand\n", text)
+
+    def with_text(value):
+        return page.evaluate('''(value) => {
+          const ref = window.agent.snapshot().find((e) => e.label === 'Run: echo it').ref;
+          return window.agent.act({ steps: [{ ref: 'Your text', action: 'setValue', args: [value] }, { ref, action: 'run' }, { ref, action: 'output' }] });
+        }''', value)
+
+    out = with_text("by the agent")
+    check("an agent writes in the same field, runs it and reads it", out["ok"] and out["steps"][-1]["result"]["text"] == "output of echo with by the agent\n", out)
+    check("the reader sees what the agent wrote", person.input_value() == "by the agent", person.input_value())
+    for value, why in (("", "Write something"), ("x" * 21, "too long")):
+        out = with_text(value)
+        check(f"a text of {len(value)} characters does not run", not out["ok"] and why in out["error"]["message"], out)
 
     def ask(answer):
         page.evaluate(f"window.answer = {act('clipboard-get', 'run', 'output')}; 0")
